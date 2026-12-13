@@ -6,7 +6,8 @@
 
 body {
   margin: 0;
-  padding: 1rem;
+  /* Narrow side margins leave room for six columns, whatever the system font. */
+  padding: 1rem 0.5rem;
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
