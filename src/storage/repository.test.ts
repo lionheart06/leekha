@@ -93,7 +93,9 @@ describe('localStorage data', () => {
 
 describe('openRepository', () => {
   test('uses IndexedDB when it works', async () => {
-    await (await openRepository()).saveGame(game('g'));
+    const repo = await openRepository();
+    expect(repo.isFallback).toBe(false);
+    await repo.saveGame(game('g'));
     expect(await (await openIndexedDbRepository()).getGame('g')).toEqual(game('g'));
     expect(localStorage.length).toBe(0);
   });
@@ -103,7 +105,9 @@ describe('openRepository', () => {
     ['fails to open', { open: () => { throw new Error('blocked'); } }],
   ])('falls back to localStorage when IndexedDB %s', async (_case, idb) => {
     vi.stubGlobal('indexedDB', idb);
-    await (await openRepository()).saveGame(game('g'));
+    const repo = await openRepository();
+    expect(repo.isFallback).toBe(true);
+    await repo.saveGame(game('g'));
     expect(await openLocalStorageRepository(localStorage).getGame('g')).toEqual(game('g'));
   });
 });

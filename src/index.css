@@ -7,4 +7,116 @@
 body {
   margin: 0;
   padding: 1rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+#root {
+  max-width: 32rem;
+  margin: 0 auto;
+}
+
+/* 16px inputs stop iOS from zooming on focus. */
+button,
+input {
+  font: inherit;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+button {
+  padding: 0 1rem;
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+  background: ButtonFace;
+  color: ButtonText;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.primary,
+button[aria-pressed='true'] {
+  background: #1d5fd1;
+  border-color: #1d5fd1;
+  color: #fff;
+}
+
+.primary {
+  width: 100%;
+  font-weight: 600;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+label {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 0 0.75rem;
+}
+
+.choices {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.choices button {
+  flex: 1;
+}
+
+.games {
+  list-style: none;
+  padding: 0;
+}
+
+.games button {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.games span {
+  display: block;
+  opacity: 0.75;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+th,
+td {
+  padding: 0.5rem 0.125rem;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  border: 1px solid #b7791f;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
 }
