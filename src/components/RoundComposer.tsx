@@ -49,36 +49,39 @@ export function RoundComposer({ players, poolTotal, roundNumber, editing, onSave
       <p aria-live="polite">
         Pool: {allocated} / {poolTotal} allocated (Remaining: {remaining})
       </p>
-      {players.map((player) => {
-        const entry = entries.find((e) => e.playerId === player.id)!;
-        return (
-          <div className="entry" key={player.id}>
-            <span className="name" aria-hidden="true">
-              {player.name}
-            </span>
-            {/* Zero shows as a placeholder, so there is nothing to delete before typing. */}
-            <input
-              aria-label={player.name}
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="0"
-              value={entry.points || entry.isRemainderAssigned ? entry.points : ''}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, '').slice(0, 3);
-                change(setPoints(entries, player.id, Number(digits), poolTotal));
-              }}
-            />
-            <button
-              type="button"
-              aria-label={`Rest to ${player.name}`}
-              aria-pressed={entry.isRemainderAssigned}
-              onClick={() => change(assignRest(entries, player.id, poolTotal))}
-            >
-              Rest
-            </button>
-          </div>
-        );
-      })}
+      {/* Locked while saving, as the form is cleared once the save finishes. */}
+      <fieldset className="entries" disabled={saving}>
+        {players.map((player) => {
+          const entry = entries.find((e) => e.playerId === player.id)!;
+          return (
+            <div className="entry" key={player.id}>
+              <span className="name" aria-hidden="true">
+                {player.name}
+              </span>
+              {/* Zero shows as a placeholder, so there is nothing to delete before typing. */}
+              <input
+                aria-label={player.name}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="0"
+                value={entry.points || entry.isRemainderAssigned ? entry.points : ''}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, '').slice(0, 3);
+                  change(setPoints(entries, player.id, Number(digits), poolTotal));
+                }}
+              />
+              <button
+                type="button"
+                aria-label={`Rest to ${player.name}`}
+                aria-pressed={entry.isRemainderAssigned}
+                onClick={() => change(assignRest(entries, player.id, poolTotal))}
+              >
+                Rest
+              </button>
+            </div>
+          );
+        })}
+      </fieldset>
       {confirming && <p role="alert">{poolWarning(entries, poolTotal)}</p>}
       {failed && <p role="alert">The round could not be saved. Try again.</p>}
       <button className="primary" type="submit" disabled={saving}>

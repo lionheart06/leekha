@@ -118,6 +118,21 @@ describe('round entry', () => {
     expect(screen.queryByRole('button', { name: 'Save anyway' })).not.toBeInTheDocument();
   });
 
+  test('locks the scores while a round is being saved', async () => {
+    let finishSaving = () => {};
+    const { user } = await openGame({
+      saveRound: () => new Promise<void>((resolve) => (finishSaving = resolve)),
+    });
+    await enter(user, '36');
+    await user.click(button('Save round 1'));
+    expect(score('Ann')).toBeDisabled();
+    expect(button('Rest to Bo')).toBeDisabled();
+
+    finishSaving();
+    expect(await screen.findByRole('button', { name: 'Save round 2' })).toBeEnabled();
+    expect(score('Ann')).toBeEnabled();
+  });
+
   test('keeps the scores when a save fails', async () => {
     const { user } = await openGame({
       saveRound: async () => {

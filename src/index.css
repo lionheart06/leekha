@@ -1,5 +1,8 @@
 :root {
   color-scheme: light dark;
+  /* Stated outright, so contrast is judged against the real background. */
+  background: Canvas;
+  color: CanvasText;
   font-family: system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -7,8 +10,9 @@
 body {
   margin: 0;
   /* Narrow side margins leave room for six columns, whatever the system font. */
-  padding: 1rem 0.5rem;
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  /* The safe-area values keep clear of notches and the home indicator. */
+  padding: max(1rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
 }
 
 #root {
@@ -28,8 +32,8 @@ button {
   padding: 0 1rem;
   border: 1px solid GrayText;
   border-radius: 0.5rem;
-  background: ButtonFace;
-  color: ButtonText;
+  background: Canvas;
+  color: CanvasText;
 }
 
 button:disabled {
@@ -129,11 +133,19 @@ td {
 thead {
   position: sticky;
   top: 0;
+  /* Above the rows: their faded text would otherwise paint over it. */
+  z-index: 1;
   background: Canvas;
 }
 
 .round {
   width: 2.75rem;
+}
+
+/* The whole column is the edit button's tap target. */
+th.round,
+tbody th {
+  padding-inline: 0;
 }
 
 /* Small enough that "Player" fits a 40px column without breaking. */
@@ -182,6 +194,11 @@ tbody tr {
 .composer h2 {
   font-size: 1.125rem;
   margin-bottom: 0;
+}
+
+fieldset.entries {
+  margin: 0;
+  min-width: 0;
 }
 
 .entry {
