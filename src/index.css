@@ -128,7 +128,7 @@ thead {
 }
 
 .round {
-  width: 2.5rem;
+  width: 2.75rem;
 }
 
 /* A score never wraps; six columns on a 320px screen leave about 40px each. */
@@ -188,4 +188,40 @@ tbody tr {
 .entry input {
   text-align: center;
   font-size: 1.25rem;
+}
+
+nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.edit {
+  width: 100%;
+  padding: 0;
+}
+
+.edit::after {
+  content: ' ✎';
+}
+
+.bust {
+  background: #b42318;
+  color: #fff;
+}
+
+.game-end {
+  margin-top: 1.5rem;
+  padding: 0 1rem 1rem;
+  border: 2px solid #b42318;
+  border-radius: 0.5rem;
+}
+
+.game-end button {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.cancel {
+  width: 100%;
+  margin-top: 0.5rem;
 }

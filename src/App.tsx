@@ -3,6 +3,7 @@ import { GamesList } from './screens/GamesList';
 import { LoadError } from './screens/LoadError';
 import { NewGame } from './screens/NewGame';
 import { Scoreboard } from './screens/Scoreboard';
+import { Settings } from './screens/Settings';
 import { openRepository, type OpenedRepository } from './storage/openRepository';
 import { useLoaded } from './useLoaded';
 import { useRoute } from './useRoute';
@@ -25,6 +26,7 @@ export function App({ open = openRepository }: { open?: () => Promise<OpenedRepo
       {route.screen === 'games' && <GamesList repository={repository} />}
       {route.screen === 'new' && <NewGame repository={repository} />}
       {route.screen === 'game' && <Scoreboard repository={repository} gameId={route.id} />}
+      {route.screen === 'settings' && <Settings repository={repository} gameId={route.id} />}
     </>
   );
 }

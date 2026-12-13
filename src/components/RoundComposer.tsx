@@ -6,12 +6,14 @@ type Props = {
   players: Player[];
   poolTotal: number;
   roundNumber: number;
+  /** Set when correcting a saved round. */
+  editing?: { entries: Entry[]; onCancel: () => void };
   /** Rejects if the round could not be saved. */
   onSave: (entries: Entry[]) => Promise<void>;
 };
 
-export function RoundComposer({ players, poolTotal, roundNumber, onSave }: Props) {
-  const [entries, setEntries] = useState(() => emptyEntries(players));
+export function RoundComposer({ players, poolTotal, roundNumber, editing, onSave }: Props) {
+  const [entries, setEntries] = useState(() => editing?.entries ?? emptyEntries(players));
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -43,7 +45,7 @@ export function RoundComposer({ players, poolTotal, roundNumber, onSave }: Props
 
   return (
     <form className="composer" onSubmit={save}>
-      <h2>Round {roundNumber}</h2>
+      <h2>{editing ? `Edit round ${roundNumber}` : `Round ${roundNumber}`}</h2>
       <p aria-live="polite">
         Pool: {allocated} / {poolTotal} allocated (Remaining: {remaining})
       </p>
@@ -80,8 +82,13 @@ export function RoundComposer({ players, poolTotal, roundNumber, onSave }: Props
       {confirming && <p role="alert">{poolWarning(entries, poolTotal)}</p>}
       {failed && <p role="alert">The round could not be saved. Try again.</p>}
       <button className="primary" type="submit" disabled={saving}>
-        {confirming ? 'Save anyway' : `Save round ${roundNumber}`}
+        {confirming ? 'Save anyway' : editing ? 'Save changes' : `Save round ${roundNumber}`}
       </button>
+      {editing && (
+        <button type="button" className="cancel" onClick={editing.onCancel}>
+          Cancel
+        </button>
+      )}
     </form>
   );
 }

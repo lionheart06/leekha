@@ -40,16 +40,19 @@ export function continuePlaying(game: Game): Game {
   return { ...game, bustAcknowledged: true };
 }
 
-/** Forgets "Continue Playing" once no one is bust, so a later bust is announced. */
-export function syncBustAcknowledged(game: Game, totals: Totals): Game {
-  if (!game.bustAcknowledged || bustPlayerIds(totals, game.targetScore).length > 0) return game;
-  return { ...game, bustAcknowledged: false };
-}
-
 export function finishGame(game: Game): Game {
   return { ...game, status: 'finished' };
 }
 
 export function canChangePlayerCount(rounds: Round[]): boolean {
   return rounds.length === 0;
+}
+
+/**
+ * Once no one is bust (after an edit or a new target), a finished game reopens
+ * and "Continue Playing" is forgotten, so that a later bust is announced.
+ */
+export function afterScoreChange(game: Game, totals: Totals): Game {
+  if (bustPlayerIds(totals, game.targetScore).length > 0) return game;
+  return { ...game, status: 'active', bustAcknowledged: false };
 }

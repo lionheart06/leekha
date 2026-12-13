@@ -2,12 +2,12 @@ import { describe, expect, test } from 'vitest';
 import {
   bustPlayerIds,
   canChangePlayerCount,
+  afterScoreChange,
   continuePlaying,
   finishGame,
   leaderIds,
   runningTotals,
   shouldShowBustBanner,
-  syncBustAcknowledged,
   totalScores,
 } from './standings';
 import type { Game, Round } from './types';
@@ -84,8 +84,8 @@ describe('game end', () => {
 
   test('announces a new bust after an edit removed the old one', () => {
     const dismissed = continuePlaying(game);
-    expect(syncBustAcknowledged(dismissed, bust)).toBe(dismissed);
-    expect(shouldShowBustBanner(syncBustAcknowledged(dismissed, safe), bust)).toBe(true);
+    expect(afterScoreChange(dismissed, bust)).toBe(dismissed);
+    expect(shouldShowBustBanner(afterScoreChange(dismissed, safe), bust)).toBe(true);
   });
 
   test('a finished game shows no banner', () => {
