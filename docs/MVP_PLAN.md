@@ -4,7 +4,7 @@ Draft, 13 December 2026. Based on [PRD.md](PRD.md), draft v1.0.
 
 ## Scope
 
-**In:** setup for 3–6 players, 36-point pool tracker, Rest auto-fill, running totals, round editing, bust highlight and game-over options, saved games list, IndexedDB persistence, manifest and service worker.
+**In:** setup for 4 players, 36-point pool tracker, Rest auto-fill, running totals, round editing, bust highlight and game-over options, saved games list, IndexedDB persistence, manifest and service worker.
 
 **Out (v1.1 and later):** card breakdown input and card badges, delete/undo round, export and import, custom pools and house rules, stats, dealer tracking.
 
@@ -41,7 +41,7 @@ type Player = { id: string; name: string; order: number };
 type Game = {
   id: string; createdAt: number; updatedAt: number;
   status: 'active' | 'finished';
-  targetScore: number;       // default 101
+  targetScore: number;       // always 101
   poolTotal: number;         // 36 in the MVP
   players: Player[];
   bustAcknowledged: boolean; // set by "Continue Playing"
@@ -67,7 +67,7 @@ Totals are never stored. They are computed from rounds.
 - The leader is the lowest total. Tied players share the lead.
 - Editing a round recalculates totals and bust state.
 - "Continue Playing" keeps the game active and hides the banner. "Rematch" and "New Game" mark it finished.
-- Player count is fixed once a game has a round. Names and target can still change.
+- Every game has 4 players and plays to 101. Only names can change.
 
 ## Build phases
 
@@ -78,7 +78,7 @@ Each phase ends with passing tests and something that runs.
 | 1 | Scaffold | Vite project, lint, test runner, CI | A blank app builds and tests run in CI |
 | 2 | Scoring logic | Totals, pool status, Rest, bust, leader | Unit tests cover every rule above |
 | 3 | Storage | Repository, IndexedDB, fallback, schema version | Games and rounds survive a reload |
-| 4 | Setup and games list | Player count, names, target presets 101/151, resume game | A game can be created and reopened |
+| 4 | Setup and games list | Player names, resume game | A game can be created and reopened |
 | 5 | Scoreboard and entry | Totals header, round rows with `+delta`, composer, Rest, warning | A full game can be scored |
 | 6 | Editing and game end | Edit round, settings, bust banner, rematch | Edits update totals and banner correctly |
 | 7 | PWA | Manifest, icons, service worker, install help, update prompt | Installs and runs offline on iOS and Android |
@@ -89,7 +89,7 @@ Each phase ends with passing tests and something that runs.
 - **iOS storage eviction:** Safari can clear data for a site that goes unused for a while. Home screen installs are much safer, so encourage installing and call `navigator.storage.persist()`.
 - **iOS install:** there is no install prompt, so show "Share, then Add to Home Screen" instructions.
 - **Updates mid-game:** never reload automatically. Offer an update button.
-- **Six players on a narrow phone:** test the layout at 320px and 360px widths early, in phase 5.
+- **Narrow phones:** test the layout at 320px width.
 - **Hosting:** Netlify, which serves over HTTPS as service workers require. Build command `npm run build`, publish directory `dist`.
 
 ## Acceptance checks

@@ -21,7 +21,7 @@ Games typically run across multiple rounds until a player crosses a bust thresho
 
 ### Pain Points with Current Scorekeeping
 
-- **Manual arithmetic overhead:** Counting high-value penalty cards (♠Q, ♦10) plus individual hearts across 3–5+ players slows down game flow.
+- **Manual arithmetic overhead:** Counting high-value penalty cards (♠Q, ♦10) plus individual hearts across 4 players slows down game flow.
 - **Partial-entry friction:** Players frequently call out scores for a subset of players while leaving the remainder to be deduced from the 36-point pool—or want to enter exact card breakdowns (e.g., ♠ + ♦ + ♥ count) and see the numeric total computed automatically.
 - **Unclear remainder / validation:** Without live pool validation (sum = 36), it is easy to miscalculate or forget who took the remaining points in a hand.
 - **Connectivity & table ergonomics:** Games happen around tables, living rooms, or cafes where reliable internet isn't guaranteed and one person acts as scorekeeper on a phone.
@@ -37,7 +37,7 @@ Build a fast, zero-friction, offline-first Leekha Scoreboard PWA that makes ente
 
 ## 3. Core User Stories
 
-- **Start a game:** As a scorekeeper, I can create a game with 3 to 6 players, customize their names, and set the target bust limit (defaulting to 101, with quick presets like 101 or 151).
+- **Start a game:** As a scorekeeper, I can create a game for 4 players and customize their names. The bust limit is always 101.
 - **Enter a round fast:** As a scorekeeper, I can enter points per player for a round and immediately see the remaining unallocated points out of 36 so I know what's left or catch math mismatches before saving.
 - **Assign remainder ("rest"):** As a scorekeeper, when I enter scores for some players, I can tap a "Remainder / Rest" action on a single player to auto-assign 36 - sum(others).
 - **Count by cards or points:** As a scorekeeper, I can either type raw point deltas or toggle/enter card markers (♠Q = 13, ♦10 = 10, ♥ count = 1 each) and have the app compute the round total automatically.
@@ -49,9 +49,9 @@ Build a fast, zero-friction, offline-first Leekha Scoreboard PWA that makes ente
 
 ### 4.1 Game Setup & Configuration
 
-- **Players:** Support 3–6 players (defaulting to 4 slots with editable names and quick player-count switcher).
+- **Players:** Always 4 players, with editable names.
 - **Point Pool Rules:** Default 36 points per round (♠Q = 13, ♦10 = 10, 13 × ♥ = 13). Allow optional custom round pool / rule variants in "Advanced Rules" if a group plays house rules (e.g., shooting the moon / zero-sum variants—disabled/simple by default so standard Leekha stays effortless).
-- **Bust Threshold:** Default 101 points; highlight players at or above the threshold (e.g., red/warning state once score >= 101).
+- **Bust Threshold:** Always 101 points; highlight players at or above the threshold (e.g., red/warning state once score >= 101).
 
 ### 4.2 Active Scoreboard View
 
@@ -68,7 +68,7 @@ Build a fast, zero-friction, offline-first Leekha Scoreboard PWA that makes ente
 
 ### 4.3 Game End & History
 
-- **Bust / Game Over Banner:** When one or more players reach or exceed 101 (or configured limit), highlight the bust state and show current standings (lowest score leading).
+- **Bust / Game Over Banner:** When one or more players reach or exceed 101, highlight the bust state and show current standings (lowest score leading).
 - **Options on Completion:** "Continue Playing", "Rematch (Same Players)", or "Start New Game".
 - **Local Game History:** Persist completed and in-progress games locally so users can reopen recent scoreboards.
 
@@ -86,7 +86,7 @@ Store state locally in IndexedDB (with localStorage fallback if needed) so large
 
 **Recommended Core Entities:**
 
-- **Game:** id, createdAt, updatedAt, status (active | finished), targetScore (default 101), poolTotal (default 36), players[] (id, name, order).
+- **Game:** id, createdAt, updatedAt, status (active | finished), targetScore (101), poolTotal (default 36), players[] (id, name, order).
 - **Round:** id, gameId, roundNumber, entries[] (playerId, points, hasQueenOfSpades, hasTenOfDiamonds, heartsCount, isRemainderAssigned).
 - **Derived Totals:** Compute cumulative scores and per-player stats deterministically from Round records so edits/deletes never cause drift.
 
@@ -98,6 +98,6 @@ Store state locally in IndexedDB (with localStorage fallback if needed) so large
 
 ## 6. Suggested Milestones (Phased Rollout)
 
-1. **MVP (Core Scoreboard & Offline PWA):** 3–6 player setup, 36-point pool tracker, "Rest" auto-fill, running totals, round editing, 101 bust highlight, IndexedDB persistence, and manifest + service worker.
+1. **MVP (Core Scoreboard & Offline PWA):** 4-player setup, 36-point pool tracker, "Rest" auto-fill, running totals, round editing, 101 bust highlight, IndexedDB persistence, and manifest + service worker.
 2. **v1.1 (Card Breakdown & Polish):** ♠Q / ♦10 / ♥ count input & icon badges on round rows, undo/delete round, export/share summary text.
 3. **v1.2 (Stats & Multi-Game Insights):** Win/lowest-score counts across sessions, average points per hand, and optional dealer rotation tracking.

@@ -26,7 +26,7 @@ export function Scoreboard({ repository, gameId }: { repository: Repository; gam
         <a href="#/">Games</a>
         {loaded.state === 'ready' && loaded.value && (
           <>
-            <a href={`#/game/${gameId}/settings`}>Settings</a>
+            <a href={`#/game/${gameId}/settings`}>Edit names</a>
             <a href="#/new">New game</a>
           </>
         )}
@@ -90,10 +90,7 @@ function Board(props: { repository: Repository; game: Game; rounds: Round[] }) {
   const rematch = () =>
     attempt(async () => {
       await finish();
-      const next = createGame(
-        game.players.map((p) => p.name),
-        game.targetScore,
-      );
+      const next = createGame(game.players.map((p) => p.name));
       await repository.saveGame(next);
       window.location.hash = `#/game/${next.id}`;
     });

@@ -44,10 +44,6 @@ export function finishGame(game: Game): Game {
   return { ...game, status: 'finished' };
 }
 
-export function canChangePlayerCount(rounds: Round[]): boolean {
-  return rounds.length === 0;
-}
-
 /**
  * Once no one is bust (after an edit or a new target), a finished game reopens
  * and "Continue Playing" is forgotten, so that a later bust is announced.

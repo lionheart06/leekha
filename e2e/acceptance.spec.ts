@@ -73,10 +73,10 @@ const screens: [string, (page: Page) => Promise<void>][] = [
     await saveRound(page, 4, { 'Player 2': '5' });
     await expect(button(page, 'Save anyway')).toBeVisible();
   }],
-  ['settings', async (page) => {
+  ['player names', async (page) => {
     await newGame(page);
-    await page.getByRole('link', { name: 'Settings' }).click();
-    await expect(button(page, 'Save settings')).toBeVisible();
+    await page.getByRole('link', { name: 'Edit names' }).click();
+    await expect(button(page, 'Save names')).toBeVisible();
   }],
 ];
 

@@ -7,14 +7,14 @@ import { openLocalStorageRepository } from '../storage/localStorage';
 
 const repo = () => openLocalStorageRepository(localStorage);
 
-/** Opens a game of Ann, Bo and Cy with the given rounds already played. */
+/** Opens a game of Ann, Bo, Cy and Di with the given rounds already played. */
 async function openGame(...scores: number[][]) {
-  const game = createGame(['Ann', 'Bo', 'Cy'], 101, 1000);
+  const game = createGame(['Ann', 'Bo', 'Cy', 'Di'], 1000);
   await repo().saveGame(game);
   for (const [i, points] of scores.entries()) {
     const entries = game.players.map((p, j) => ({
       playerId: p.id,
-      points: points[j]!,
+      points: points[j] ?? 0,
       isRemainderAssigned: false,
     }));
     await repo().saveRound({ id: `r${i}`, gameId: game.id, roundNumber: i + 1, entries }, game);
@@ -59,7 +59,7 @@ describe('editing a round', () => {
     expect(total(2)).toHaveTextContent('20');
     const rounds = await repo().listRounds(game.id);
     expect(rounds).toHaveLength(2);
-    expect(rounds[0]!.entries.map((e) => e.points)).toEqual([3, 20, 13]);
+    expect(rounds[0]!.entries.map((e) => e.points)).toEqual([3, 20, 13, 0]);
   });
 
   test('can be cancelled, keeping the half-entered new round', async () => {
@@ -84,6 +84,7 @@ describe('going bust', () => {
     expect(within(region).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       'Bo: 0 (leads)',
       'Cy: 0 (leads)',
+      'Di: 0 (leads)',
       'Ann: 108 (bust)',
     ]);
     expect(total(1)).toHaveClass('bust');
@@ -117,7 +118,7 @@ describe('going bust', () => {
     expect(await screen.findByRole('button', { name: 'Save round 1' })).toBeInTheDocument();
     const games = await repo().listGames();
     expect(games).toHaveLength(2);
-    expect(games[0]!.players.map((p) => p.name)).toEqual(['Ann', 'Bo', 'Cy']);
+    expect(games[0]!.players.map((p) => p.name)).toEqual(['Ann', 'Bo', 'Cy', 'Di']);
     expect((await repo().getGame(game.id))!.status).toBe('finished');
   });
 
@@ -146,28 +147,19 @@ describe('going bust', () => {
   });
 });
 
-describe('game settings', () => {
-  test('renames players and changes the target, updating the banner', async () => {
+describe('editing names', () => {
+  test('renames players, with no other settings to change', async () => {
     const { user } = await openGame(...bust);
-    await user.click(screen.getByRole('link', { name: 'Settings' }));
+    await user.click(screen.getByRole('link', { name: 'Edit names' }));
     const name = await screen.findByLabelText('Player 1');
-    expect(screen.queryByRole('button', { name: '4 players' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('textbox')).toHaveLength(4);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
     await user.clear(name);
     await user.type(name, 'Al');
-    await user.click(button('151'));
-    await user.click(button('Save settings'));
+    await user.click(button('Save names'));
 
     expect(await screen.findByRole('columnheader', { name: 'Al' })).toBeInTheDocument();
-    expect(screen.getByText('Playing to 151')).toBeInTheDocument();
-    expect(banner()).not.toBeInTheDocument();
-  });
-
-  test('can add a player before the first round', async () => {
-    const { user } = await openGame();
-    await user.click(screen.getByRole('link', { name: 'Settings' }));
-    await user.click(await screen.findByRole('button', { name: '4 players' }));
-    await user.type(screen.getByLabelText('Player 4'), 'Di');
-    await user.click(button('Save settings'));
-    expect(await screen.findByRole('columnheader', { name: 'Di' })).toBeInTheDocument();
+    expect(screen.getByText('Playing to 101')).toBeInTheDocument();
+    expect(banner()).toBeInTheDocument();
   });
 });

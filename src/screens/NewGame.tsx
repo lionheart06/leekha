@@ -1,10 +1,10 @@
 import { GameForm } from '../components/GameForm';
-import { createGame } from '../domain/newGame';
+import { createGame, PLAYER_COUNT } from '../domain/newGame';
 import type { Repository } from '../storage/repository';
 
 export function NewGame({ repository }: { repository: Repository }) {
-  async function start(names: string[], targetScore: number) {
-    const game = createGame(names, targetScore);
+  async function start(names: string[]) {
+    const game = createGame(names);
     await repository.saveGame(game);
     // Replace, so Back from the game goes to the list and not to this form.
     window.location.replace(`#/game/${game.id}`);
@@ -14,7 +14,11 @@ export function NewGame({ repository }: { repository: Repository }) {
     <main>
       <a href="#/">Games</a>
       <h1>New game</h1>
-      <GameForm submitLabel="Start game" onSubmit={start} />
+      <GameForm
+        initialNames={Array<string>(PLAYER_COUNT).fill('')}
+        submitLabel="Start game"
+        onSubmit={start}
+      />
     </main>
   );
 }

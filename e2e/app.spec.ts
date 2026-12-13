@@ -1,8 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-async function startGame(page: Page, players: number) {
+async function startGame(page: Page) {
   await page.getByRole('button', { name: 'New game' }).click();
-  await page.getByRole('button', { name: `${players} players` }).click();
   await page.getByRole('button', { name: 'Start game' }).click();
   await expect(page.getByRole('button', { name: 'Save round 1' })).toBeVisible();
 }
@@ -22,7 +21,7 @@ test('keeps working, and keeps its games, with no network', async ({ page, conte
   await context.setOffline(true);
   await page.reload();
 
-  await startGame(page, 4);
+  await startGame(page);
   await scoreRound(page, 1);
   await page.reload();
   await expect(totals(page)).toHaveText('Total132300');
@@ -45,10 +44,10 @@ test('can be installed', async ({ page, request }) => {
   }
 });
 
-test('fits six players on a 320px screen', async ({ page }, testInfo) => {
+test('fits four players on a 320px screen', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/');
-  await startGame(page, 6);
+  await startGame(page);
   for (let round = 1; round <= 9; round++) await scoreRound(page, round);
 
   // Default names don't break in the middle of a word.
@@ -73,7 +72,7 @@ test('fits six players on a 320px screen', async ({ page }, testInfo) => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(320);
 
-  await page.screenshot({ path: testInfo.outputPath('six-players.png') });
+  await page.screenshot({ path: testInfo.outputPath('four-players.png') });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: testInfo.outputPath('six-players-full.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('four-players-full.png'), fullPage: true });
 });

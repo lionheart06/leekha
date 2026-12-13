@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
   bustPlayerIds,
-  canChangePlayerCount,
   afterScoreChange,
   continuePlaying,
   finishGame,
@@ -91,10 +90,5 @@ describe('game end', () => {
   test('a finished game shows no banner', () => {
     expect(finishGame(game).status).toBe('finished');
     expect(shouldShowBustBanner(finishGame(game), bust)).toBe(false);
-  });
-
-  test('player count is fixed once there is a round', () => {
-    expect(canChangePlayerCount([])).toBe(true);
-    expect(canChangePlayerCount([round(1, 36, 0, 0)])).toBe(false);
   });
 });

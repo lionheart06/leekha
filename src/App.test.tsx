@@ -23,11 +23,13 @@ test('starts with an empty games list', async () => {
   expect(await screen.findByText('No games yet.')).toBeInTheDocument();
 });
 
-test('creates a 4-player game to 101 by default', async () => {
+test('creates a game of 4 players to 101, with nothing else to choose', async () => {
   const user = userEvent.setup();
   renderApp();
   await user.click(await button('New game'));
   expect(screen.getAllByRole('textbox')).toHaveLength(4);
+  expect(screen.getAllByRole('button')).toHaveLength(1);
+  expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
   await user.type(screen.getByLabelText('Player 1'), 'Ann');
   await user.click(await button('Start game'));
 
@@ -37,55 +39,28 @@ test('creates a 4-player game to 101 by default', async () => {
   expect(saved!.players.map((p) => p.name)).toEqual(['Ann', 'Player 2', 'Player 3', 'Player 4']);
 });
 
-test('keeps typed names when the player count and target change', async () => {
-  const user = userEvent.setup();
-  renderApp();
-  await user.click(await button('New game'));
-  await user.type(screen.getByLabelText('Player 1'), 'Ann');
-  await user.click(await button('6 players'));
-  await user.click(await button('3 players'));
-  expect(screen.getAllByRole('textbox')).toHaveLength(3);
-  expect(screen.getByLabelText('Player 1')).toHaveValue('Ann');
-
-  await user.click(await button('151'));
-  await user.click(await button('Start game'));
-  expect(await screen.findByText('Playing to 151')).toBeInTheDocument();
-});
-
-test('accepts a custom target and blocks an empty one', async () => {
-  const user = userEvent.setup();
-  renderApp();
-  await user.click(await button('New game'));
-  const target = screen.getByLabelText('Target score');
-  await user.clear(target);
-  expect(await button('Start game')).toBeDisabled();
-  await user.type(target, '120');
-  await user.click(await button('Start game'));
-  expect(await screen.findByText('Playing to 120')).toBeInTheDocument();
-});
-
 test('reopens a saved game, with its totals, after a reload', async () => {
   const user = userEvent.setup();
-  const game = createGame(['Ann', 'Bo', 'Cy'], 101);
+  const game = createGame(['Ann', 'Bo', 'Cy', 'Di']);
   const entries = game.players.map((p, i) => ({
     playerId: p.id,
-    points: [13, 10, 13][i]!,
+    points: [13, 10, 13, 0][i]!,
     isRemainderAssigned: false,
   }));
   await repo().saveRound({ id: 'r1', gameId: game.id, roundNumber: 1, entries }, game);
 
   const first = renderApp();
   await user.click(await button(/Ann, Bo, Cy/));
-  expect(await screen.findByRole('row', { name: 'Total 13 10 13' })).toBeInTheDocument();
+  expect(await screen.findByRole('row', { name: 'Total 13 10 13 0' })).toBeInTheDocument();
 
   first.unmount();
   renderApp();
-  expect(await screen.findByRole('row', { name: 'Total 13 10 13' })).toBeInTheDocument();
+  expect(await screen.findByRole('row', { name: 'Total 13 10 13 0' })).toBeInTheDocument();
 });
 
 test('goes back to the games list', async () => {
   const user = userEvent.setup();
-  await repo().saveGame(createGame(['Ann', 'Bo', 'Cy'], 101));
+  await repo().saveGame(createGame(['Ann', 'Bo', 'Cy', 'Di']));
   renderApp();
   await user.click(await button(/Ann, Bo, Cy/));
   await user.click(await screen.findByRole('link', { name: 'Games' }));

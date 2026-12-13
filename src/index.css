@@ -9,7 +9,7 @@
 
 body {
   margin: 0;
-  /* Narrow side margins leave room for six columns, whatever the system font. */
+  /* Narrow side margins leave the score columns more room. */
   /* The safe-area values keep clear of notches and the home indicator. */
   padding: max(1rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
@@ -148,19 +148,13 @@ tbody th {
   padding-inline: 0;
 }
 
-/* Small enough that "Player" fits a 40px column without breaking. */
-thead th[scope='col'] {
-  font-size: clamp(0.7rem, 3.4vw, 1rem);
-  padding-inline: 1px;
-}
-
-/* A score never wraps; six columns on a 320px screen leave about 40px each. */
+/* A score never wraps. */
 td {
   white-space: nowrap;
 }
 
 .totals {
-  font-size: clamp(1.1rem, 5.5vw, 1.5rem);
+  font-size: 1.5rem;
   font-weight: 700;
   border-bottom: 2px solid GrayText;
 }

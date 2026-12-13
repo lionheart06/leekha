@@ -11,7 +11,7 @@ import type { OpenedRepository } from '../storage/openRepository';
 const repo = () => openLocalStorageRepository(localStorage);
 
 async function openGame(overrides: Partial<OpenedRepository> = {}, game?: Game) {
-  const saved = game ?? createGame(['Ann', 'Bo', 'Cy'], 101, 1000);
+  const saved = game ?? createGame(['Ann', 'Bo', 'Cy', 'Di'], 1000);
   await repo().saveGame(saved);
   window.location.hash = `#/game/${saved.id}`;
   const repository = { ...repo(), isFallback: false, ...overrides };
@@ -71,13 +71,13 @@ describe('round entry', () => {
 
     expect(await screen.findByRole('button', { name: 'Save round 2' })).toBeInTheDocument();
     expect(rows()).toEqual([
-      ['Round', 'Ann', 'Bo', 'Cy'],
-      ['Total', '13', '10', '13'],
-      ['1', '13+13', '10+10', '13+13'],
+      ['Round', 'Ann', 'Bo', 'Cy', 'Di'],
+      ['Total', '13', '10', '13', '0'],
+      ['1', '13+13', '10+10', '13+13', '0+0'],
     ]);
     expect(score('Ann')).toHaveValue('');
     const [round] = await repo().listRounds(game.id);
-    expect(round!.entries.map((e) => e.points)).toEqual([13, 10, 13]);
+    expect(round!.entries.map((e) => e.points)).toEqual([13, 10, 13, 0]);
     expect((await repo().getGame(game.id))!.updatedAt).toBeGreaterThan(1000);
   });
 
@@ -91,9 +91,9 @@ describe('round entry', () => {
     await screen.findByRole('button', { name: 'Save round 3' });
 
     expect(rows().slice(1)).toEqual([
-      ['Total', '49', '10', '13'],
-      ['1', '13+13', '10+10', '13+13'],
-      ['2', '49+36', '10+0', '13+0'],
+      ['Total', '49', '10', '13', '0'],
+      ['1', '13+13', '10+10', '13+13', '0+0'],
+      ['2', '49+36', '10+0', '13+0', '0+0'],
     ]);
   });
 
@@ -147,7 +147,7 @@ describe('round entry', () => {
   });
 
   test('is not offered for a finished game', async () => {
-    await openGame({}, finishGame(createGame(['Ann', 'Bo', 'Cy'], 101)));
+    await openGame({}, finishGame(createGame(['Ann', 'Bo', 'Cy', 'Di'])));
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 });
