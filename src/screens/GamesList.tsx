@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { InstallHelp } from '../pwa/InstallHelp';
 import type { Repository } from '../storage/repository';
 import { useLoaded } from '../useLoaded';
 import { LoadError } from './LoadError';
@@ -29,6 +30,7 @@ export function GamesList({ repository }: { repository: Repository }) {
           ))}
         </ul>
       )}
+      <InstallHelp />
     </main>
   );
 }

@@ -92,6 +92,13 @@ describe('localStorage data', () => {
 });
 
 describe('openRepository', () => {
+  test('asks the browser to keep the data', async () => {
+    const persist = vi.fn(async () => true);
+    vi.stubGlobal('navigator', { storage: { persist } });
+    await openRepository();
+    expect(persist).toHaveBeenCalledOnce();
+  });
+
   test('uses IndexedDB when it works', async () => {
     const repo = await openRepository();
     expect(repo.isFallback).toBe(false);
