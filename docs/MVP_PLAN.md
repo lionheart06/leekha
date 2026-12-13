@@ -90,7 +90,7 @@ Each phase ends with passing tests and something that runs.
 - **iOS install:** there is no install prompt, so show "Share, then Add to Home Screen" instructions.
 - **Updates mid-game:** never reload automatically. Offer an update button.
 - **Six players on a narrow phone:** test the layout at 320px and 360px widths early, in phase 5.
-- **Hosting:** service workers need HTTPS. Any static host works.
+- **Hosting:** Netlify, which serves over HTTPS as service workers require. Build command `npm run build`, publish directory `dist`.
 
 ## Acceptance checks
 
@@ -109,4 +109,4 @@ The plan assumes the answer in the second column.
 | Card breakdown in the MVP? It is a core story but listed under v1.1. | No, v1.1 |
 | Delete the last round in the MVP? Without it, an accidental round can only be edited. | No, v1.1 |
 | Stack: React and TypeScript? | Yes |
-| Where to host? | Undecided, needed by phase 8 |
+| Where to host? | Netlify |
