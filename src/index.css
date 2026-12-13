@@ -120,3 +120,72 @@ td {
   border-radius: 0.5rem;
   padding: 0.75rem;
 }
+
+thead {
+  position: sticky;
+  top: 0;
+  background: Canvas;
+}
+
+.round {
+  width: 2.5rem;
+}
+
+/* A score never wraps; six columns on a 320px screen leave about 40px each. */
+td {
+  white-space: nowrap;
+}
+
+.totals {
+  font-size: clamp(1.1rem, 5.5vw, 1.5rem);
+  font-weight: 700;
+  border-bottom: 2px solid GrayText;
+}
+
+.totals th {
+  font-size: 0.75rem;
+}
+
+tbody tr {
+  border-bottom: 1px solid color-mix(in srgb, GrayText 40%, transparent);
+}
+
+.delta {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.composer {
+  margin-top: 1.5rem;
+}
+
+.composer h2 {
+  font-size: 1.125rem;
+  margin-bottom: 0;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 5rem auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.entry .name {
+  overflow-wrap: anywhere;
+}
+
+.entry input {
+  text-align: center;
+  font-size: 1.25rem;
+}

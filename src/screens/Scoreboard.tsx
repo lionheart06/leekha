@@ -1,5 +1,8 @@
-import { useCallback } from 'react';
-import { totalScores } from '../domain/standings';
+import { useCallback, useState } from 'react';
+import { RoundComposer } from '../components/RoundComposer';
+import { ScoreTable } from '../components/ScoreTable';
+import { newId } from '../domain/id';
+import type { Entry, Game, Round } from '../domain/types';
 import type { Repository } from '../storage/repository';
 import { useLoaded } from '../useLoaded';
 import { LoadError } from './LoadError';
@@ -16,39 +19,44 @@ export function Scoreboard({ repository, gameId }: { repository: Repository; gam
   );
 
   if (loaded.state === 'loading') return null;
-  const data = loaded.state === 'ready' ? loaded.value : undefined;
-  const totals = data && totalScores(data.game.players, data.rounds);
 
   return (
     <main>
       <a href="#/">Games</a>
       {loaded.state === 'failed' && <LoadError />}
-      {loaded.state === 'ready' && !data && <p>Game not found.</p>}
-      {data && totals && (
-        <>
-          <p>Playing to {data.game.targetScore}</p>
-          <table>
-            <thead>
-              <tr>
-                <td />
-                {data.game.players.map((p) => (
-                  <th key={p.id} scope="col">
-                    {p.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Total</th>
-                {data.game.players.map((p) => (
-                  <td key={p.id}>{totals[p.id]}</td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </>
+      {loaded.state === 'ready' && !loaded.value && <p>Game not found.</p>}
+      {loaded.state === 'ready' && loaded.value && (
+        <Board key={gameId} repository={repository} {...loaded.value} />
       )}
     </main>
+  );
+}
+
+function Board(props: { repository: Repository; game: Game; rounds: Round[] }) {
+  const [game, setGame] = useState(props.game);
+  const [rounds, setRounds] = useState(props.rounds);
+  const roundNumber = (rounds.at(-1)?.roundNumber ?? 0) + 1;
+
+  async function addRound(entries: Entry[]) {
+    const round: Round = { id: newId(), gameId: game.id, roundNumber, entries };
+    const updated = { ...game, updatedAt: Date.now() };
+    await props.repository.saveRound(round, updated);
+    setGame(updated);
+    setRounds([...rounds, round]);
+  }
+
+  return (
+    <>
+      <p>Playing to {game.targetScore}</p>
+      <ScoreTable players={game.players} rounds={rounds} />
+      {game.status === 'active' && (
+        <RoundComposer
+          players={game.players}
+          poolTotal={game.poolTotal}
+          roundNumber={roundNumber}
+          onSave={addRound}
+        />
+      )}
+    </>
   );
 }
