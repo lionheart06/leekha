@@ -12,7 +12,8 @@ body {
   /* Narrow side margins leave the score columns more room. */
   /* The safe-area values keep clear of notches and the home indicator. */
   padding: max(1rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
-    max(1rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+    /* Bottom space lets the last button scroll clear of Netlify's badge. */
+    calc(5rem + env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
 }
 
 #root {

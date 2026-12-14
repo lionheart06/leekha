@@ -162,3 +162,23 @@ test('rounds scroll under the pinned totals, not over them', async ({ page }) =>
   });
   expect(onTop).toBe(true);
 });
+
+// Netlify's free plan fixes a badge, 64px tall, over the bottom corner of the page.
+test('every bottom button can scroll clear of the hosting badge', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+
+  async function expectClear(name: string) {
+    await expect(button(page, name)).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const box = await button(page, name).boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(568 - 64);
+  }
+
+  await button(page, 'New game').click();
+  await expectClear('Start game');
+  await button(page, 'Start game').click();
+  await expectClear('Save round 1');
+  await playToBust(page);
+  await expectClear('Save round 4');
+});
